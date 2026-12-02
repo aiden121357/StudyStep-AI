@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { askOpenAI, checkAttempt } = require('./lib/openai');
+const { screenRequest } = require('./lib/request-policy');
 const { KeygenError } = require('./server/getKey');
 
 const root = __dirname;
@@ -31,6 +32,8 @@ const server = http.createServer(async (req, res) => {
           return send(res, 200, result);
         }
         if (!message?.trim()) return send(res, 400, { error: 'Please enter a homework question.' });
+        const refusal = screenRequest(message);
+        if (refusal) return send(res, 200, { answer: refusal.message, refused: true, refusalType: refusal.type });
         const answer = await askOpenAI(
           message.trim(),
           subject || 'General',

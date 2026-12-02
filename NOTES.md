@@ -27,6 +27,7 @@ Start command: `npm start`
 
 - Built Version 1 MVP: subject picker, homework question box, step-by-step AI explanation, and simpler-step follow-up.
 - Added safety/privacy reminders and friendly error handling.
+- Added a server-side check that politely refuses clearly off-topic or rude questions before contacting the AI.
 - Added browser-only saved explanations that students can open and review before a test.
 - Added the local server so the OpenAI key never goes to the page.
 - Saves on this computer only for now.
@@ -39,6 +40,7 @@ Start command: `npm start`
 - After an explanation, try the next step in the practice box before revealing it: should say whether the attempt is correct, partly correct, or not yet, then reveal the step.
 - Press Save Explanation, open Review explanation in Your Notes, and reload the page: the saved answer should still be available on that computer.
 - Ask a real question with a working key: should return a short, safe answer; errors should suggest checking the key.
+- Ask for a joke or use rude language: should show a polite refusal without calling the AI.
 - Verified November 24, 2026: the local page and AI explanation work end to end. The live page loads, but Vercel AI requests still need `KEYGEN_URL` and `KEYGEN_TOKEN` added in Vercel.
 
 ## Maybe Later
@@ -46,7 +48,6 @@ Start command: `npm start`
 - Try the next step before seeing it.
 - Reminder to check answers with a teacher.
 - Warning not to type personal information.
-- Politely refuse off-topic or rude questions.
 - Get a hint instead of a full step.
 - Get a similar practice problem.
 - Upload a photo of the problem.

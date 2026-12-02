@@ -280,6 +280,19 @@ async function askAI(isSimpler = false) {
 
     lastQuestion = text || lastQuestion;
     lastSubject = subject.value;
+    if (data.refused) {
+      lastAnswer = '';
+      answerIntro = [];
+      answerSteps = [];
+      revealedStepCount = 0;
+      practiceAttempt.value = '';
+      practicePanel.classList.add('hidden');
+      clearPracticeFeedback();
+      resetStepSelection();
+      answerText.innerHTML = `<p class="refusal-copy">${escapeHTML(data.answer || 'Please ask a respectful school-related question.')}</p>`;
+      setAnswerActions(false);
+      return;
+    }
     lastAnswer = data.answer || '';
     renderAnswer(lastAnswer);
     setAnswerActions(true);

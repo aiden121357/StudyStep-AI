@@ -1,4 +1,5 @@
 const { askOpenAI, checkAttempt } = require('../lib/openai');
+const { screenRequest } = require('../lib/request-policy');
 const { KeygenError } = require('../server/getKey');
 
 module.exports = async function handler(req, res) {
@@ -13,6 +14,8 @@ module.exports = async function handler(req, res) {
       return res.status(200).json(result);
     }
     if (!message?.trim()) return res.status(400).json({ error: 'Please enter a homework question.' });
+    const refusal = screenRequest(message);
+    if (refusal) return res.status(200).json({ answer: refusal.message, refused: true, refusalType: refusal.type });
     const answer = await askOpenAI(
       message.trim(),
       subject || 'General',
