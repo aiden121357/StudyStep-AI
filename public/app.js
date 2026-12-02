@@ -29,11 +29,35 @@ function escapeHTML(value) {
   }[character]));
 }
 
+function normalizeMath(value) {
+  return String(value)
+    .replace(/\\\((.*?)\\\)/g, '$1')
+    .replace(/\\\[(.*?)\\\]/g, '$1')
+    .replace(/\$\$(.*?)\$\$/g, '$1')
+    .replace(/\$(.*?)\$/g, '$1')
+    .replace(/\\left|\\right|\\displaystyle|\\mathrm\b/g, '')
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
+    .replace(/\\sqrt\{([^{}]+)\}/g, '√($1)')
+    .replace(/\\text\{([^{}]+)\}/g, '$1')
+    .replace(/\\times\b/g, '×')
+    .replace(/\\cdot\b/g, '·')
+    .replace(/\\div\b/g, '÷')
+    .replace(/\\pm\b/g, '±')
+    .replace(/\\leq\b/g, '≤')
+    .replace(/\\geq\b/g, '≥')
+    .replace(/\\neq\b/g, '≠')
+    .replace(/\\pi\b/g, 'π')
+    .replace(/\\infty\b/g, '∞')
+    .replace(/\^\{([^{}]+)\}/g, '^$1')
+    .replace(/_\{([^{}]+)\}/g, '_$1');
+}
+
 function formatInline(value) {
-  return escapeHTML(value)
+  return escapeHTML(normalizeMath(value))
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/__(.+?)__/g, '<strong>$1</strong>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>');
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\^(\d+)/g, '<sup>$1</sup>');
 }
 
 function renderAnswer(rawAnswer) {
