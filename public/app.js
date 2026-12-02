@@ -4,6 +4,12 @@ const ask = document.querySelector('#ask');
 const assistantForm = document.querySelector('#assistantForm');
 const answer = document.querySelector('#answer');
 const answerText = document.querySelector('#answerText');
+const practicePanel = document.querySelector('#practicePanel');
+const practiceTitle = document.querySelector('#practiceTitle');
+const practicePrompt = document.querySelector('#practicePrompt');
+const practiceAttempt = document.querySelector('#practiceAttempt');
+const showNextStep = document.querySelector('#showNextStep');
+const practiceProgress = document.querySelector('#practiceProgress');
 const stepHint = document.querySelector('#stepHint');
 const simplerPromptWrap = document.querySelector('#simplerPromptWrap');
 const simplerPrompt = document.querySelector('#simplerPrompt');
@@ -22,6 +28,9 @@ let lastQuestion = '';
 let lastSubject = 'Math';
 let lastAnswer = '';
 let selectedStep = '';
+let answerIntro = [];
+let answerSteps = [];
+let revealedStepCount = 0;
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>'"]/g, character => ({
@@ -60,12 +69,43 @@ function formatInline(value) {
     .replace(/\^(\d+)/g, '<sup>$1</sup>');
 }
 
+function resetStepSelection() {
+  selectedStep = '';
+  simplerPrompt.value = '';
+  simplerPromptWrap.classList.add('hidden');
+  stepHint.classList.remove('needs-selection');
+  stepHint.textContent = 'Click a numbered step, then choose “Explain More Simply.”';
+}
+
+function updatePracticePanel() {
+  const hasNextStep = revealedStepCount < answerSteps.length;
+  practicePanel.classList.toggle('hidden', !hasNextStep);
+  if (!hasNextStep) return;
+
+  const nextStepNumber = revealedStepCount + 1;
+  practiceTitle.textContent = `Try step ${nextStepNumber} yourself`;
+  practicePrompt.textContent = `Before seeing step ${nextStepNumber}, write what you think should happen.`;
+  practiceProgress.textContent = `${revealedStepCount} of ${answerSteps.length} steps shown`;
+  showNextStep.disabled = !practiceAttempt.value.trim();
+}
+
+function renderVisibleSteps() {
+  const introHTML = answerIntro.map(line => `<p>${formatInline(line)}</p>`).join('');
+  const visibleSteps = answerSteps.slice(0, revealedStepCount);
+  const stepsHTML = visibleSteps.length
+    ? `<h3>Steps</h3><ol>${visibleSteps.map((step, index) => `<li><button type="button" class="step-choice" data-step-index="${index}" aria-pressed="false" aria-label="Select step ${index + 1} to explain more simply">${formatInline(step)}</button></li>`).join('')}</ol>`
+    : '';
+  answerText.innerHTML = introHTML + stepsHTML;
+  resetStepSelection();
+  updatePracticePanel();
+}
+
 function renderAnswer(rawAnswer) {
   const lines = String(rawAnswer || '').replace(/\r/g, '').split('\n');
   const stepPattern = /^\s*(?:\d+[.)]|[-*])\s+(.+)$/;
   const headingPattern = /^\s*#{0,3}\s*(?:steps?|step-by-step explanation)\s*:??\s*$/i;
-  const intro = [];
-  const steps = [];
+  answerIntro = [];
+  answerSteps = [];
   let inSteps = false;
 
   lines.forEach(line => {
@@ -77,29 +117,22 @@ function renderAnswer(rawAnswer) {
     }
     const match = trimmed.match(stepPattern);
     if (match) {
-      steps.push(match[1]);
+      answerSteps.push(match[1]);
     } else if (inSteps) {
-      steps.push(trimmed);
+      answerSteps.push(trimmed);
     } else {
-      intro.push(trimmed.replace(/^#{1,3}\s+/, ''));
+      answerIntro.push(trimmed.replace(/^#{1,3}\s+/, ''));
     }
   });
 
-  if (!steps.length) {
-    const fallback = intro.length > 1 ? intro.splice(1) : intro.splice(0);
-    steps.push(...fallback);
+  if (!answerSteps.length) {
+    const fallback = answerIntro.length > 1 ? answerIntro.splice(1) : answerIntro.splice(0);
+    answerSteps.push(...fallback);
   }
 
-  const introHTML = intro.map(line => `<p>${formatInline(line)}</p>`).join('');
-  selectedStep = '';
-  simplerPrompt.value = '';
-  simplerPromptWrap.classList.add('hidden');
-  stepHint.classList.remove('needs-selection');
-  stepHint.textContent = 'Click a numbered step, then choose “Explain More Simply.”';
-  const stepsHTML = steps.length
-    ? `<h3>Steps</h3><ol>${steps.map((step, index) => `<li><button type="button" class="step-choice" data-step-index="${index}" aria-pressed="false" aria-label="Select step ${index + 1} to explain more simply">${formatInline(step)}</button></li>`).join('')}</ol>`
-    : '';
-  answerText.innerHTML = introHTML + stepsHTML;
+  revealedStepCount = Math.min(1, answerSteps.length);
+  practiceAttempt.value = '';
+  renderVisibleSteps();
 }
 
 const storage = {
@@ -173,6 +206,8 @@ async function askAI(isSimpler = false) {
   save.disabled = true;
   ask.innerHTML = '<span class="spinner" aria-hidden="true"></span> Thinking…';
   answer.classList.remove('hidden');
+  practiceAttempt.value = '';
+  practicePanel.classList.add('hidden');
   answerText.innerHTML = '<p class="loading-copy">Thinking through the problem…</p>';
   subjectBadge.textContent = subject.value.toUpperCase();
 
@@ -238,17 +273,28 @@ clear.addEventListener('click', () => {
   question.value = '';
   lastQuestion = '';
   lastAnswer = '';
-  selectedStep = '';
-  simplerPrompt.value = '';
-  simplerPromptWrap.classList.add('hidden');
+  answerIntro = [];
+  answerSteps = [];
+  revealedStepCount = 0;
+  practiceAttempt.value = '';
+  practicePanel.classList.add('hidden');
   subjectBadge.textContent = '';
   answerText.innerHTML = '';
-  stepHint.classList.remove('needs-selection');
-  stepHint.textContent = 'Click a numbered step, then choose “Explain More Simply.”';
+  resetStepSelection();
   answer.classList.add('hidden');
   setAnswerActions(false);
   updateQuestionCount();
   question.focus();
+});
+
+practiceAttempt.addEventListener('input', updatePracticePanel);
+
+showNextStep.addEventListener('click', () => {
+  if (!practiceAttempt.value.trim() || revealedStepCount >= answerSteps.length) return;
+  revealedStepCount += 1;
+  practiceAttempt.value = '';
+  renderVisibleSteps();
+  practiceAttempt.focus();
 });
 
 save.addEventListener('click', () => {

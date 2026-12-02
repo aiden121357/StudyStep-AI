@@ -116,6 +116,12 @@ textarea:focus { border-color: #9e94f4; box-shadow: 0 0 0 4px rgba(104, 86, 232,
 .simpler-prompt textarea { min-height: 70px; background: #fff; }
 .prompt-note { margin: 7px 0 0; color: #8a95a8; font-size: 12px; }
 .answer-text code { padding: 2px 5px; border-radius: 5px; color: #493bb5; background: var(--lavender); font-size: .92em; }
+.practice-panel { margin-top: 24px; padding: 20px; border: 1px solid #dcd7ff; border-radius: 16px; background: #faf9ff; }
+.practice-panel h3 { margin: 8px 0 6px; color: var(--ink); font: 700 18px 'Plus Jakarta Sans'; }
+.practice-panel p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.practice-panel textarea { min-height: 70px; background: #fff; }
+.practice-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.practice-progress { color: #8a95a8; font-size: 12px; }
 .loading-copy { color: var(--purple); font-weight: 700; }
 .error-copy { padding: 13px 15px; border: 1px solid #f0c8d0; border-radius: 10px; color: #a43d52; background: #fff5f6; }
 .answer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
