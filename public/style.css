@@ -122,6 +122,9 @@ textarea:focus { border-color: #9e94f4; box-shadow: 0 0 0 4px rgba(104, 86, 232,
 .practice-panel textarea { min-height: 70px; background: #fff; }
 .practice-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
 .practice-progress { color: #8a95a8; font-size: 12px; }
+.practice-feedback { padding: 11px 13px; border: 1px solid #c8eadc; border-radius: 9px; color: #237457 !important; background: #f1fbf7; font-weight: 700; }
+.practice-feedback.partly_correct { border-color: #e8d9a7; color: #81651c !important; background: #fffaf0; }
+.practice-feedback.not_yet, .practice-feedback.check_error { border-color: #f0c8d0; color: #a43d52 !important; background: #fff5f6; }
 .loading-copy { color: var(--purple); font-weight: 700; }
 .error-copy { padding: 13px 15px; border: 1px solid #f0c8d0; border-radius: 10px; color: #a43d52; background: #fff5f6; }
 .answer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }

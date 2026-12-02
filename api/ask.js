@@ -1,10 +1,17 @@
-const { askOpenAI } = require('../lib/openai');
+const { askOpenAI, checkAttempt } = require('../lib/openai');
 const { KeygenError } = require('../server/getKey');
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Please use POST for homework questions.' });
   try {
-    const { message, subject, simpler, focusStep, focusNote } = req.body || {};
+    const { mode, message, subject, simpler, focusStep, focusNote, question, attempt, expectedStep } = req.body || {};
+    if (mode === 'checkAttempt') {
+      if (!question?.trim() || !attempt?.trim() || !expectedStep?.trim()) {
+        return res.status(400).json({ error: 'Please enter an attempt before checking it.' });
+      }
+      const result = await checkAttempt(question.trim(), subject || 'General', attempt.trim(), expectedStep.trim());
+      return res.status(200).json(result);
+    }
     if (!message?.trim()) return res.status(400).json({ error: 'Please enter a homework question.' });
     const answer = await askOpenAI(
       message.trim(),

@@ -7,6 +7,7 @@ const answerText = document.querySelector('#answerText');
 const practicePanel = document.querySelector('#practicePanel');
 const practiceTitle = document.querySelector('#practiceTitle');
 const practicePrompt = document.querySelector('#practicePrompt');
+const practiceFeedback = document.querySelector('#practiceFeedback');
 const practiceAttempt = document.querySelector('#practiceAttempt');
 const showNextStep = document.querySelector('#showNextStep');
 const practiceProgress = document.querySelector('#practiceProgress');
@@ -82,15 +83,42 @@ function resetStepSelection() {
   stepHint.textContent = 'Click a numbered step, then choose “Explain More Simply.”';
 }
 
+function clearPracticeFeedback() {
+  practiceFeedback.textContent = '';
+  practiceFeedback.className = 'practice-feedback hidden';
+}
+
+function setPracticeFeedback(result, feedback) {
+  const labels = {
+    correct: 'Looks right',
+    partly_correct: 'Partly right',
+    not_yet: 'Not quite yet',
+    check_error: 'Could not check'
+  };
+  practiceFeedback.textContent = `${labels[result] || labels.check_error}: ${feedback}`;
+  practiceFeedback.className = `practice-feedback ${result || 'check_error'}`;
+}
+
 function updatePracticePanel() {
   const hasNextStep = revealedStepCount < answerSteps.length;
-  practicePanel.classList.toggle('hidden', !hasNextStep);
-  if (!hasNextStep) return;
+  const hasFeedback = !practiceFeedback.classList.contains('hidden');
+  practicePanel.classList.toggle('hidden', !hasNextStep && !hasFeedback);
+  practiceAttempt.disabled = !hasNextStep;
+  practiceAttempt.classList.toggle('hidden', !hasNextStep);
+  showNextStep.classList.toggle('hidden', !hasNextStep);
+  if (!hasNextStep) {
+    practiceTitle.textContent = 'All steps revealed';
+    practicePrompt.textContent = 'Nice work trying the problem before checking the full explanation.';
+    practiceProgress.textContent = `${answerSteps.length} of ${answerSteps.length} steps shown`;
+    showNextStep.disabled = true;
+    return;
+  }
 
   const nextStepNumber = revealedStepCount + 1;
   practiceTitle.textContent = `Try step ${nextStepNumber} yourself`;
   practicePrompt.textContent = `Before seeing step ${nextStepNumber}, write what you think should happen.`;
   practiceProgress.textContent = `${revealedStepCount} of ${answerSteps.length} steps shown`;
+  practiceAttempt.disabled = false;
   showNextStep.disabled = !practiceAttempt.value.trim();
 }
 
@@ -137,6 +165,7 @@ function renderAnswer(rawAnswer) {
 
   revealedStepCount = Math.min(1, answerSteps.length);
   practiceAttempt.value = '';
+  clearPracticeFeedback();
   renderVisibleSteps();
 }
 
@@ -227,6 +256,7 @@ async function askAI(isSimpler = false) {
   answer.classList.remove('hidden');
   practiceAttempt.value = '';
   practicePanel.classList.add('hidden');
+  clearPracticeFeedback();
   answerText.innerHTML = '<p class="loading-copy">Thinking through the problem…</p>';
   subjectBadge.textContent = subject.value.toUpperCase();
 
@@ -297,6 +327,7 @@ clear.addEventListener('click', () => {
   revealedStepCount = 0;
   practiceAttempt.value = '';
   practicePanel.classList.add('hidden');
+  clearPracticeFeedback();
   subjectBadge.textContent = '';
   answerText.innerHTML = '';
   resetStepSelection();
@@ -306,14 +337,44 @@ clear.addEventListener('click', () => {
   question.focus();
 });
 
-practiceAttempt.addEventListener('input', updatePracticePanel);
+practiceAttempt.addEventListener('input', () => {
+  if (practiceAttempt.value.trim()) clearPracticeFeedback();
+  updatePracticePanel();
+});
 
-showNextStep.addEventListener('click', () => {
+showNextStep.addEventListener('click', async () => {
   if (!practiceAttempt.value.trim() || revealedStepCount >= answerSteps.length) return;
+
+  const attempt = practiceAttempt.value.trim();
+  const expectedStep = answerSteps[revealedStepCount];
+  showNextStep.disabled = true;
+  showNextStep.textContent = 'Checking…';
+
+  try {
+    const response = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'checkAttempt',
+        question: lastQuestion,
+        subject: subject.value,
+        attempt,
+        expectedStep
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `The check failed (${response.status}).`);
+    setPracticeFeedback(data.result, data.feedback || 'Compare your idea with the next step.');
+  } catch (error) {
+    setPracticeFeedback('check_error', 'I could not check your guess right now. Compare it with the next step below.');
+  }
+
   revealedStepCount += 1;
   practiceAttempt.value = '';
   renderVisibleSteps();
-  practiceAttempt.focus();
+  showNextStep.textContent = 'Show Next Step';
+  updatePracticePanel();
+  if (revealedStepCount < answerSteps.length) practiceAttempt.focus();
 });
 
 save.addEventListener('click', () => {

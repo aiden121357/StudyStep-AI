@@ -36,7 +36,7 @@ Start command: `npm start`
 - Paste a homework problem and press Ask: works locally; it shows Thinking… and then a step-by-step explanation. The deployed Vercel version also needs `KEYGEN_URL` and `KEYGEN_TOKEN` set in Vercel before its AI request can work.
 - Pick a subject: the answer should include that subject context.
 - Select a numbered step, optionally add a question about it, and press Explain More Simply: should return a focused, simpler explanation.
-- After an explanation, try the next step in the practice box before revealing it: should reveal steps one at a time after an attempt is entered.
+- After an explanation, try the next step in the practice box before revealing it: should say whether the attempt is correct, partly correct, or not yet, then reveal the step.
 - Press Save Explanation, open Review explanation in Your Notes, and reload the page: the saved answer should still be available on that computer.
 - Ask a real question with a working key: should return a short, safe answer; errors should suggest checking the key.
 - Verified November 24, 2026: the local page and AI explanation work end to end. The live page loads, but Vercel AI requests still need `KEYGEN_URL` and `KEYGEN_TOKEN` added in Vercel.

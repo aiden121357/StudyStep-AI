@@ -1,7 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { askOpenAI } = require('./lib/openai');
+const { askOpenAI, checkAttempt } = require('./lib/openai');
 const { KeygenError } = require('./server/getKey');
 
 const root = __dirname;
@@ -24,9 +24,20 @@ const server = http.createServer(async (req, res) => {
     let raw = ''; req.on('data', chunk => { raw += chunk; });
     req.on('end', async () => {
       try {
-        const { message, subject, simpler } = JSON.parse(raw || '{}');
+        const { mode, message, subject, simpler, focusStep, focusNote, question, attempt, expectedStep } = JSON.parse(raw || '{}');
+        if (mode === 'checkAttempt') {
+          if (!question?.trim() || !attempt?.trim() || !expectedStep?.trim()) return send(res, 400, { error: 'Please enter an attempt before checking it.' });
+          const result = await checkAttempt(question.trim(), subject || 'General', attempt.trim(), expectedStep.trim());
+          return send(res, 200, result);
+        }
         if (!message?.trim()) return send(res, 400, { error: 'Please enter a homework question.' });
-        const answer = await askOpenAI(message.trim(), subject || 'General', Boolean(simpler));
+        const answer = await askOpenAI(
+          message.trim(),
+          subject || 'General',
+          Boolean(simpler),
+          typeof focusStep === 'string' ? focusStep.trim() : '',
+          typeof focusNote === 'string' ? focusNote.trim() : ''
+        );
         send(res, 200, { answer });
       } catch (error) {
         if (error instanceof KeygenError) return send(res, error.status, { error: error.message });
