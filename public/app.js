@@ -69,6 +69,11 @@ function formatInline(value) {
     .replace(/\^(\d+)/g, '<sup>$1</sup>');
 }
 
+function formatSavedAnswer(value) {
+  return formatInline(value || 'No explanation was saved.')
+    .replace(/\r?\n/g, '<br>');
+}
+
 function resetStepSelection() {
   selectedStep = '';
   simplerPrompt.value = '';
@@ -155,9 +160,23 @@ function renderSaved() {
   const items = storage.read();
   saved.classList.toggle('hidden', items.length === 0);
   savedCount.textContent = items.length ? `${items.length} saved` : '';
-  savedList.innerHTML = items.map(item => (
-    `<article class="saved-item"><b>${escapeHTML(item.subject || 'General')}</b><br><span>${escapeHTML(item.question || '')}</span></article>`
-  )).join('');
+  savedList.innerHTML = items.map(item => {
+    let date = '';
+    if (item.date) {
+      const parsedDate = new Date(item.date);
+      if (!Number.isNaN(parsedDate.getTime())) {
+        date = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(parsedDate);
+      }
+    }
+    return `<article class="saved-item">
+      <div class="saved-meta"><b>${escapeHTML(item.subject || 'General')}</b>${date ? `<time datetime="${escapeHTML(item.date)}">Saved ${escapeHTML(date)}</time>` : ''}</div>
+      <p class="saved-question">${escapeHTML(item.question || '')}</p>
+      <details>
+        <summary>Review explanation</summary>
+        <div class="saved-answer">${formatSavedAnswer(item.answer)}</div>
+      </details>
+    </article>`;
+  }).join('');
 }
 
 function setSubject(value) {

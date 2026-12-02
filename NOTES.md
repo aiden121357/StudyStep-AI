@@ -27,7 +27,7 @@ Start command: `npm start`
 
 - Built Version 1 MVP: subject picker, homework question box, step-by-step AI explanation, and simpler-step follow-up.
 - Added safety/privacy reminders and friendly error handling.
-- Added browser-only saved explanations in one small `public/app.js` storage section.
+- Added browser-only saved explanations that students can open and review before a test.
 - Added the local server so the OpenAI key never goes to the page.
 - Saves on this computer only for now.
 
@@ -37,6 +37,7 @@ Start command: `npm start`
 - Pick a subject: the answer should include that subject context.
 - Select a numbered step, optionally add a question about it, and press Explain More Simply: should return a focused, simpler explanation.
 - After an explanation, try the next step in the practice box before revealing it: should reveal steps one at a time after an attempt is entered.
+- Press Save Explanation, open Review explanation in Your Notes, and reload the page: the saved answer should still be available on that computer.
 - Ask a real question with a working key: should return a short, safe answer; errors should suggest checking the key.
 - Verified November 24, 2026: the local page and AI explanation work end to end. The live page loads, but Vercel AI requests still need `KEYGEN_URL` and `KEYGEN_TOKEN` added in Vercel.
 
@@ -49,7 +50,6 @@ Start command: `npm start`
 - Get a hint instead of a full step.
 - Get a similar practice problem.
 - Upload a photo of the problem.
-- Save explanations to review before a test.
 
 ## Next
 

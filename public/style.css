@@ -128,8 +128,15 @@ textarea:focus { border-color: #9e94f4; box-shadow: 0 0 0 4px rgba(104, 86, 232,
 .secondary { border: 1px solid var(--line); border-radius: 10px; padding: 12px 15px; color: var(--ink); background: #fff; font-size: 13px; font-weight: 700; cursor: pointer; transition: .2s; }
 .secondary:hover, .secondary:focus-visible { border-color: #a29af1; color: var(--purple); background: var(--lavender); }
 .saved-card { background: #f4f2ff; }
-.saved-item { margin-top: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: #fff; font-size: 13px; }
+.saved-intro { margin: 0; color: var(--muted); font-size: 14px; }
+.saved-item { margin-top: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: #fff; font-size: 13px; }
+.saved-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .saved-item b { color: var(--purple); }
+.saved-meta time { color: #8a95a8; font-size: 12px; }
+.saved-question { margin: 9px 0 12px; color: var(--ink); font-weight: 600; line-height: 1.5; }
+.saved-item details { border-top: 1px solid var(--line); padding-top: 10px; }
+.saved-item summary { color: var(--purple); font-weight: 700; cursor: pointer; }
+.saved-answer { margin-top: 12px; padding: 12px; border-radius: 9px; color: #4b5870; background: #fbfcff; line-height: 1.7; white-space: normal; }
 .about { display: grid; grid-template-columns: 80px 1fr 1fr; align-items: center; gap: 28px; padding-top: 70px; padding-bottom: 80px; }
 .about-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; color: var(--purple); background: linear-gradient(135deg, #dcd7ff, #cbe8ff); font-size: 30px; }
 .about h2 { margin: 10px 0; font: 700 29px/1.2 'Plus Jakarta Sans'; }
